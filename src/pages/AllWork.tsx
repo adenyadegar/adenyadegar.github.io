@@ -7,6 +7,7 @@ import { site } from '../data/site'
 import type { Project } from '../data/types'
 import { useLens } from '../lib/lens'
 import { useReveal } from '../lib/reveal'
+import { pageTitle, useDocumentTitle } from '../lib/title'
 import { CATEGORIES, inCategory, newestFirst } from '../lib/work'
 
 const ordered = newestFirst(site.projects)
@@ -20,6 +21,7 @@ const building = site.projects.filter((project) => project.status === 'In progre
  */
 export function AllWork() {
   const [params, setParams] = useSearchParams()
+  useDocumentTitle(pageTitle('All work'))
   const { query } = useLens()
   const type = CATEGORIES.some((category) => category.id === params.get('type')) ? params.get('type')! : 'all'
   const shown = ordered.filter((project) => inCategory(project, type))

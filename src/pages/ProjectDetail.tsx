@@ -11,6 +11,7 @@ import { GithubIcon } from '../lib/icons'
 import { featuredFor, useLens } from '../lib/lens'
 import { useReveal } from '../lib/reveal'
 import { addressFor } from '../lib/text'
+import { pageTitle, useDocumentTitle } from '../lib/title'
 
 export function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>()
@@ -21,6 +22,7 @@ export function ProjectDetail() {
   const project = index === -1 ? undefined : site.projects[index]
 
   useReveal([slug])
+  useDocumentTitle(pageTitle(project ? project.title : 'Not found'))
 
   if (!project) return <Navigate to="/404" replace />
 

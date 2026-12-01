@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import { pageTitle, useDocumentTitle } from '../lib/title'
 
 export function NotFound() {
+  useDocumentTitle(pageTitle('Not found'))
   return (
     <section className="container-page flex min-h-[60vh] flex-col items-center justify-center text-center">
       <p className="eyebrow">404</p>

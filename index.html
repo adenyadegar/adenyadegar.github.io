@@ -13,6 +13,12 @@
         var old = '/personal-project-portfolio'
         var path = location.pathname
         if (path === old || path.indexOf(old + '/') === 0) {
+          // Noted for the analytics, which count it as "visit: old link".
+          try {
+            sessionStorage.setItem('arrived-via', 'old-link')
+          } catch (error) {
+            /* storage blocked: the visit still goes through */
+          }
           location.replace((path.slice(old.length) || '/') + location.search + location.hash)
         }
       })()

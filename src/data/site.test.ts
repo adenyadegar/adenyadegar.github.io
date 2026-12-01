@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { asset } from '../lib/assets'
 import { heroStats, testCount } from '../lib/stats'
-import { clickName, viewPath } from '../lib/analytics'
+import { ARRIVAL_KEY, clickName, takeArrival, viewPath } from '../lib/analytics'
 import { CATEGORIES, inCategory, newestFirst, periodEnd } from '../lib/work'
 import { site } from './site'
 
@@ -250,5 +250,31 @@ describe('analytics', () => {
     expect(viewPath('/', '?for=backend&utm_source=x')).toBe('/?for=backend')
     expect(viewPath('/work', '?type=games')).toBe('/work?type=games')
     expect(viewPath('/projects/tally', '?ref=abc')).toBe('/projects/tally')
+  })
+})
+
+describe('arrivals through the old address', () => {
+  function fakeStorage(initial: Record<string, string>) {
+    const data = { ...initial }
+    return {
+      data,
+      getItem: (key: string) => data[key] ?? null,
+      removeItem: (key: string) => {
+        delete data[key]
+      },
+    }
+  }
+
+  it('reports the old link once, then forgets it', () => {
+    const storage = fakeStorage({ [ARRIVAL_KEY]: 'old-link' })
+    expect(takeArrival(storage)).toBe('old-link')
+    expect(takeArrival(storage)).toBeNull()
+  })
+
+  it('reports nothing for an ordinary visit, or when storage is unavailable', () => {
+    expect(takeArrival(fakeStorage({}))).toBeNull()
+    expect(takeArrival(null)).toBeNull()
+    const blocked = { getItem: () => { throw new Error('blocked') }, removeItem: () => {} }
+    expect(takeArrival(blocked)).toBeNull()
   })
 })

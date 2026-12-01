@@ -63,6 +63,16 @@ describe('home page', () => {
     expect(door.textContent).toMatch(new RegExp(`Plus (${others}|\\w+) more`, 'i'))
   })
 
+  it('names the browser tab after the page, as clicking around changes it', () => {
+    renderAt('/')
+    expect(document.title).toBe(`${site.profile.name} · Full-stack developer`)
+    renderAt('/work')
+    expect(document.title).toBe(`All work · ${site.profile.name}`)
+    const project = site.projects[0]
+    renderAt(`/projects/${project.slug}`)
+    expect(document.title).toBe(`${project.title} · ${site.profile.name}`)
+  })
+
   it('renders each section heading the nav links to', () => {
     renderAt('/')
     const nav = screen.getByRole('navigation')

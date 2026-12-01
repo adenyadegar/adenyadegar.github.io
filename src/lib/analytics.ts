@@ -9,6 +9,8 @@ import { useLocation } from 'react-router-dom'
  *   (/?for=backend), so opening a tailored link shows up as its own entry.
  * - Counts clicks on the links that matter: email, resume, GitHub, LinkedIn,
  *   and live sites.
+ * - Counts a visit that came in through the site's old address as its own
+ *   event, "visit: old link" (see ARRIVAL_KEY).
  * - Does nothing in development or tests, without a GoatCounter code, or for
  *   visitors who send Do Not Track or Global Privacy Control.
  */
@@ -47,7 +49,36 @@ function load(code: string): Promise<void> {
 }
 
 function send(vars: Count) {
-  loading?.then(() => window.goatcounter?.count?.(vars)).catch(() => {})
+  // The title is read once the script has loaded, a moment later, so a page
+  // that sets its own title on navigation has already done so.
+  loading?.then(() => window.goatcounter?.count?.({ ...vars, title: vars.title ?? document.title })).catch(() => {})
+}
+
+/**
+ * Set by the redirect in index.html when a visitor followed the site's old
+ * address (adenyadegar.github.io/personal-project-portfolio/...), which is on
+ * resumes and job applications sent before the site moved.
+ */
+export const ARRIVAL_KEY = 'arrived-via'
+
+/** Read and clear the note, so a visit through the old link counts once. */
+export function takeArrival(storage: Pick<Storage, 'getItem' | 'removeItem'> | null): string | null {
+  if (!storage) return null
+  try {
+    const via = storage.getItem(ARRIVAL_KEY)
+    if (via) storage.removeItem(ARRIVAL_KEY)
+    return via
+  } catch {
+    return null
+  }
+}
+
+function sessionStore(): Storage | null {
+  try {
+    return window.sessionStorage
+  } catch {
+    return null
+  }
 }
 
 /** Which kind of link was clicked, or null for ones not worth counting. */
@@ -84,7 +115,10 @@ export function useAnalytics(code: string | null) {
   useEffect(() => {
     if (!enabled || !code) return
     load(code)
-    send({ path: viewPath(pathname, search), title: document.title })
+    send({ path: viewPath(pathname, search) })
+    if (takeArrival(sessionStore()) === 'old-link') {
+      send({ path: 'visit: old link', title: 'Came in through the old /personal-project-portfolio/ address', event: true })
+    }
   }, [enabled, code, pathname, search])
 
   useEffect(() => {
